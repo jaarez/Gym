@@ -497,7 +497,8 @@
         
         .actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         /* ================= MODALS ================= */
         
@@ -706,6 +707,21 @@
             animation: pulse 0.5s ease-in-out;
         }
         
+        @media (max-width: 900px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 15px;
+                justify-content: center;
+                padding: 15px;
+            }
+            .nav-controls {
+                width: 100%;
+                justify-content: center;
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+        
         @media (max-width: 768px) {
             .stats-grid {
                 grid-template-columns: 1fr 1fr;
@@ -713,18 +729,78 @@
             .controls-section {
                 flex-direction: column;
                 align-items: stretch;
+                gap: 15px;
             }
             .search-bar {
                 max-width: 100%;
             }
+            .tabs {
+                width: 100%;
+                display: flex;
+            }
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+            }
+            .controls-section .btn-glow {
+                width: 100%;
+                justify-content: center;
+            }
             .actions {
-                flex-direction: column;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+            .btn-action {
+                flex: 1;
+                text-align: center;
+                min-width: 80px;
+                justify-content: center;
+                display: flex;
+                align-items: center;
+                gap: 5px;
             }
         }
         
         @media (max-width: 480px) {
             .stats-grid {
                 grid-template-columns: 1fr;
+            }
+            .switch-container span {
+                display: none;
+            }
+            .btn-glow .btn-text {
+                display: none;
+            }
+            th,
+            td {
+                padding: 12px 10px;
+                font-size: 0.9em;
+            }
+            .member-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .member-photo {
+                width: 35px;
+                height: 35px;
+            }
+            .client-profile-card {
+                padding: 20px;
+            }
+            .client-qr {
+                width: 150px;
+                height: 150px;
+            }
+            .client-qr i {
+                font-size: 6em !important;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+            .stat-value {
+                font-size: 2em;
             }
         }
     </style>
@@ -767,7 +843,7 @@
                 </div>
             </div>
 
-            <button class="btn-glow" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+            <button class="btn-glow" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> <span class="btn-text">Regresar</span></button>
         </div>
     </nav>
 
@@ -903,6 +979,21 @@
         </div>
     </div>
 
+    <!-- MODAL ELIMINAR CONTACTO -->
+    <div class="modal-overlay" id="delete-modal">
+        <div class="modal-content" style="border-color: var(--red); box-shadow: 0 0 30px rgba(255,45,85,0.2);">
+            <button class="modal-close" onclick="closeModal('delete-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title text-red"><i class="fa-solid fa-triangle-exclamation"></i> Confirmar Eliminación</h2>
+            <p style="color: var(--text-sec); margin-bottom: 10px;">¿Estás seguro de que deseas eliminar permanentemente a <strong id="delete-member-name" class="text-main"></strong>?</p>
+            <p style="color: var(--red); font-size: 0.85em; margin-bottom: 25px;">Esta acción no se puede deshacer.</p>
+
+            <div style="display: flex; gap: 15px;">
+                <button class="btn-glow" style="flex: 1; border-color: var(--text-sec); color: var(--text-sec);" onclick="closeModal('delete-modal')">Cancelar</button>
+                <button class="btn-glow" style="flex: 1; border-color: var(--red); color: var(--red);" onclick="processDelete()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
     <footer>
         Fancedan’s Gym &copy; Bogotá 2026 - Desarrollado para administración premium.
     </footer>
@@ -1015,6 +1106,7 @@
         let currentFilter = 'all';
         let currentSearch = '';
         let selectedMemberId = null;
+        let memberToDeleteId = null;
 
         // ================= INICIALIZACIÓN =================
         function init() {
@@ -1121,8 +1213,18 @@
                     <td style="color: var(--text-sec)">${m.cutoffDate}</td>
                     <td>
                         <div class="actions">
-                            <button class="btn-action" onclick="openPaymentModal(${m.id})" title="Marcar Pagado"><i class="fa-solid fa-money-bill-wave text-green"></i> Renovar</button>
-                            <button class="btn-action" onclick="quickAccess(${m.id})" title="Control Rápido"><i class="fa-solid fa-bolt text-yellow"></i></button>
+                            <button class="btn-action" onclick="openWhatsApp('${m.phone}')" title="Contactar por WhatsApp">
+                                <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 1.2em;"></i>
+                            </button>
+                            <button class="btn-action" onclick="openPaymentModal(${m.id})" title="Marcar Pagado">
+                                <i class="fa-solid fa-money-bill-wave text-green"></i> Renovar
+                            </button>
+                            <button class="btn-action" onclick="quickAccess(${m.id})" title="Control Rápido">
+                                <i class="fa-solid fa-bolt text-yellow"></i>
+                            </button>
+                            <button class="btn-action" onclick="openDeleteModal(${m.id})" title="Eliminar Miembro">
+                                <i class="fa-solid fa-trash text-red"></i>
+                            </button>
                         </div>
                     </td>
                 `;
@@ -1197,6 +1299,20 @@
             }
         }
 
+        // ================= CONTACTO WHATSAPP =================
+        function openWhatsApp(phone) {
+            // Limpiar el número de espacios y caracteres especiales
+            let cleanPhone = phone.replace(/\D/g, '');
+
+            // Asumimos código de país Colombia (+57) si tiene 10 dígitos (según datos de prueba)
+            if (cleanPhone.length === 10) {
+                cleanPhone = '57' + cleanPhone;
+            }
+
+            // Abrir API de WhatsApp en nueva pestaña
+            window.open(`https://wa.me/${cleanPhone}`, '_blank');
+        }
+
         // ================= MODALES Y LÓGICA DE NEGOCIO =================
         function openPaymentModal(id) {
             selectedMemberId = id;
@@ -1210,6 +1326,9 @@
             if (modalId === 'access-modal') {
                 document.getElementById('access-response').innerHTML = '';
                 document.getElementById('access-input').value = '';
+            }
+            if (modalId === 'delete-modal') {
+                memberToDeleteId = null;
             }
         }
 
@@ -1257,6 +1376,31 @@
             // Animación visual rápida de stats
             animateValue('stat-income', 4850000, 4850000 + parseInt(amounts[planDays].replace(/\D/g, '')), 1000);
             animateValue('stat-renewals', 24, 25, 500);
+        }
+
+        // ================= ELIMINAR MIEMBRO =================
+        function openDeleteModal(id) {
+            memberToDeleteId = id;
+            const member = members.find(m => m.id === id);
+            if (member) {
+                document.getElementById('delete-member-name').innerText = member.name;
+                document.getElementById('delete-modal').classList.add('active');
+            }
+        }
+
+        function processDelete() {
+            if (memberToDeleteId !== null) {
+                // Filtrar el arreglo para eliminar el miembro
+                members = members.filter(m => m.id !== memberToDeleteId);
+
+                // Guardar y actualizar vista
+                saveData();
+                closeModal('delete-modal');
+                renderDashboard();
+
+                // Actualizar estadísticas para reflejar el miembro menos
+                animateStats();
+            }
         }
 
         // ================= CONTROL DE ACCESO =================
