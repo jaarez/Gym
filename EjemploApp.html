@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fancedan's Gym - Sistema de Membresías</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* ================= VARIABLES ================= */
+        
+         :root {
+            --bg-main: #0A0A0A;
+            --bg-sec: #1A1A1A;
+            --pink-neon: #FF1493;
+            --pink-light: #FF69B4;
+            --text-main: #FFFFFF;
+            --text-sec: #CCCCCC;
+            --green: #00FF9D;
+            --yellow: #FFB800;
+            --red: #FF2D55;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        /* ================= RESET & GLOBALS ================= */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+        }
+        
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        input,
+        select {
+            outline: none;
+            font-family: var(--font-main);
+        }
+        
+         ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: var(--bg-sec);
+            border-radius: 4px;
+            border: 1px solid var(--pink-neon);
+        }
+        /* ================= UTILITIES ================= */
+        
+        .text-neon {
+            color: var(--pink-neon);
+            text-shadow: 0 0 10px rgba(255, 20, 147, 0.5);
+        }
+        
+        .text-green {
+            color: var(--green);
+            text-shadow: 0 0 10px rgba(0, 255, 157, 0.4);
+        }
+        
+        .text-yellow {
+            color: var(--yellow);
+            text-shadow: 0 0 10px rgba(255, 184, 0, 0.4);
+        }
+        
+        .text-red {
+            color: var(--red);
+            text-shadow: 0 0 10px rgba(255, 45, 85, 0.4);
+        }
+        
+        .bg-sec {
+            background-color: var(--bg-sec);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .btn-glow {
+            background: transparent;
+            border: 1px solid var(--pink-neon);
+            color: var(--pink-light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.2);
+        }
+        
+        .btn-glow:hover {
+            background: var(--pink-neon);
+            color: var(--text-main);
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-action {
+            background: var(--bg-sec);
+            border: 1px solid var(--text-sec);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+        
+        .btn-action:hover {
+            border-color: var(--pink-neon);
+            color: var(--pink-neon);
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.3);
+        }
+        /* ================= NAVBAR ================= */
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: var(--bg-sec);
+            border-bottom: 2px solid rgba(255, 20, 147, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .nav-title {
+            font-size: 1.2em;
+            color: var(--text-sec);
+            font-weight: 500;
+            display: none;
+        }
+        
+        @media (min-width: 768px) {
+            .nav-title {
+                display: block;
+            }
+        }
+        
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        /* Switch Client View */
+        
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+            color: var(--text-sec);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-main);
+            transition: .4s;
+            border-radius: 20px;
+            border: 1px solid var(--text-sec);
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--text-sec);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked+.slider {
+            background-color: var(--pink-neon);
+            border-color: var(--pink-neon);
+            box-shadow: 0 0 10px var(--pink-neon);
+        }
+        
+        input:checked+.slider:before {
+            transform: translateX(20px);
+            background-color: white;
+        }
+        /* Notifications */
+        
+        .bell-container {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .bell-icon {
+            font-size: 1.3em;
+            color: var(--text-sec);
+            transition: 0.3s;
+        }
+        
+        .bell-container:hover .bell-icon {
+            color: var(--pink-neon);
+            text-shadow: 0 0 10px var(--pink-neon);
+        }
+        
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--pink-neon);
+            color: white;
+            font-size: 0.6em;
+            padding: 2px 5px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+        /* ================= MAIN LAYOUT ================= */
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* ================= STATS SECTION ================= */
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--bg-sec);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 20, 147, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--pink-light);
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.2);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 20, 147, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-sec);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-icon {
+            font-size: 2em;
+            color: var(--pink-neon);
+            opacity: 0.8;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 5px 0;
+        }
+        
+        .stat-change {
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        /* ================= SEARCH & CONTROLS ================= */
+        
+        .controls-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar {
+            position: relative;
+            flex-grow: 1;
+            max-width: 500px;
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--pink-neon);
+        }
+        
+        .search-bar input {
+            width: 100%;
+            background: var(--bg-sec);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 12px 15px 12px 40px;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: 0.3s;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .search-bar input:focus {
+            border-color: var(--pink-neon);
+            box-shadow: 0 0 15px rgba(255, 20, 147, 0.3), inset 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--text-sec);
+            color: var(--text-sec);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .tab-btn.active {
+            background: rgba(255, 20, 147, 0.1);
+            border-color: var(--pink-neon);
+            color: var(--pink-neon);
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.2);
+        }
+        /* ================= TABLES ================= */
+        
+        .table-container {
+            background: var(--bg-sec);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 20, 147, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        
+        th,
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        th {
+            color: var(--text-sec);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+        
+        tbody tr {
+            transition: background 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: rgba(255, 20, 147, 0.05);
+        }
+        
+        .member-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .member-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--bg-main);
+            box-shadow: 0 0 5px rgba(255, 20, 147, 0.5);
+        }
+        
+        .member-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        
+        .member-phone {
+            font-size: 0.8em;
+            color: var(--text-sec);
+        }
+        /* Semaphore */
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px currentColor;
+        }
+        
+        .bg-green {
+            color: var(--green);
+            background-color: var(--green);
+        }
+        
+        .bg-yellow {
+            color: var(--yellow);
+            background-color: var(--yellow);
+        }
+        
+        .bg-red {
+            color: var(--red);
+            background-color: var(--red);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        /* ================= MODALS ================= */
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: var(--bg-sec);
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid var(--pink-neon);
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.2);
+            transform: scale(0.9);
+            transition: 0.3s;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            color: var(--text-sec);
+            font-size: 1.2em;
+        }
+        
+        .modal-close:hover {
+            color: var(--pink-neon);
+        }
+        
+        .modal-select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: var(--bg-main);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            border-radius: 8px;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: var(--bg-main);
+            border: 1px solid var(--pink-neon);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 1.2em;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(255, 20, 147, 0.1);
+        }
+        
+        .access-response {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 15px;
+            min-height: 40px;
+        }
+        /* Notifications Dropdown */
+        
+        .notifications-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 300px;
+            background: var(--bg-sec);
+            border: 1px solid rgba(255, 20, 147, 0.3);
+            border-radius: 12px;
+            margin-top: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .notifications-dropdown.active {
+            display: flex;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .notif-header {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: bold;
+            color: var(--pink-light);
+        }
+        
+        .notif-item {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85em;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        
+        .notif-item:hover {
+            background: rgba(255, 20, 147, 0.1);
+        }
+        
+        .notif-item.warning {
+            border-left: 3px solid var(--yellow);
+        }
+        
+        .notif-item.danger {
+            border-left: 3px solid var(--red);
+        }
+        /* ================= CLIENT VIEW (OPTIONAL) ================= */
+        
+        .client-view-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+        }
+        
+        .client-profile-card {
+            background: var(--bg-sec);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--pink-neon);
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.2);
+        }
+        
+        .client-qr {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        /* ================= FOOTER ================= */
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-sec);
+            font-size: 0.9em;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 40px;
+        }
+        /* Animations */
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .animate-pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-bar {
+                max-width: 100%;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <i class="fa-solid fa-dumbbell text-neon"></i>
+            <span class="text-neon">Fancedan’s Gym</span>
+        </div>
+        <div class="nav-title">Sistema de Membresías</div>
+        <div class="nav-controls">
+            <!-- Switch Vista Cliente -->
+            <div class="switch-container">
+                <span>Vista Cliente</span>
+                <label class="switch">
+                    <input type="checkbox" id="client-view-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Notificaciones -->
+            <div class="bell-container" id="bell-btn">
+                <i class="fa-solid fa-bell bell-icon"></i>
+                <span class="badge" id="notif-badge">3</span>
+                <div class="notifications-dropdown" id="notif-dropdown">
+                    <div class="notif-header">Notificaciones</div>
+                    <div class="notif-item danger">
+                        <strong>Juan Pérez</strong> su membresía venció hoy.
+                    </div>
+                    <div class="notif-item warning">
+                        <strong>María Gómez</strong> vence en 2 días.
+                    </div>
+                    <div class="notif-item warning">
+                        <strong>Luis Torres</strong> vence en 3 días.
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-glow" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i> Regresar</button>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="dashboard-view" class="container">
+
+        <!-- STATS -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header"><span>Miembros Activos</span> <i class="fa-solid fa-users stat-icon"></i></div>
+                <div class="stat-value" id="stat-active">0</div>
+                <div class="stat-change text-green"><i class="fa-solid fa-arrow-trend-up"></i> +12% este mes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Ingresos del Mes</span> <i class="fa-solid fa-wallet stat-icon"></i></div>
+                <div class="stat-value" id="stat-income">$0</div>
+                <div class="stat-change text-green"><i class="fa-solid fa-arrow-trend-up"></i> +5.2% vs anterior</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Vencidas Hoy</span> <i class="fa-solid fa-triangle-exclamation stat-icon" style="color:var(--red)"></i></div>
+                <div class="stat-value text-red" id="stat-expired">0</div>
+                <div class="stat-change text-red"><i class="fa-solid fa-circle-exclamation"></i> Requiere atención</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Renovaciones Sem.</span> <i class="fa-solid fa-rotate stat-icon" style="color:var(--yellow)"></i></div>
+                <div class="stat-value" id="stat-renewals">0</div>
+                <div class="stat-change text-green"><i class="fa-solid fa-arrow-trend-up"></i> Buen ritmo</div>
+            </div>
+        </section>
+
+        <!-- CONTROLS & SEARCH -->
+        <section class="controls-section">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Buscar por nombre o teléfono...">
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="filterTab('all', this)">Todos</button>
+                <button class="tab-btn" onclick="filterTab('morosos', this)">Morosos</button>
+            </div>
+            <button class="btn-glow" onclick="openAccessModal()"><i class="fa-solid fa-qrcode"></i> Escanear Acceso</button>
+        </section>
+
+        <!-- MEMBERSHIP TABLE -->
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Miembro</th>
+                        <th>Estado</th>
+                        <th>Días Rest.</th>
+                        <th>Fecha Corte</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="members-table-body">
+                    <!-- Filas generadas por JS -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- HISTORY TABLE -->
+        <h3 style="margin-bottom: 15px; color: var(--pink-light);"><i class="fa-solid fa-clock-rotate-left"></i> Historial de Pagos Recientes</h3>
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Monto</th>
+                        <th>Método</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <!-- Filas generadas por JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- CLIENT VIEW (HIDDEN BY DEFAULT) -->
+    <main id="client-view" class="container hidden">
+        <div class="client-view-container">
+            <h2 style="margin-bottom: 20px; color: var(--text-sec);">Módulo de Autogestión Cliente</h2>
+            <div class="client-profile-card">
+                <img src="https://i.pravatar.cc/150?u=12" alt="Foto Cliente" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--pink-neon); margin-bottom: 15px;">
+                <h2 class="text-neon" style="margin-bottom: 5px;">Alejandro Mendoza</h2>
+                <p style="color: var(--text-sec); margin-bottom: 20px;">Membresía: <strong class="text-green">Activa</strong></p>
+                <div class="client-qr">
+                    <!-- Código QR simulado con fontawesome -->
+                    <i class="fa-solid fa-qrcode" style="font-size: 8em; color: var(--bg-main);"></i>
+                </div>
+                <p style="font-size: 0.9em; color: var(--text-sec); margin-top: 15px;">Presenta este código en la entrada</p>
+                <h1 style="margin-top: 15px;">12 Días Restantes</h1>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL PAGO -->
+    <div class="modal-overlay" id="payment-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('payment-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title">Renovar Membresía</h2>
+            <p id="payment-member-name" style="margin-bottom: 20px; color: var(--pink-light); font-weight: bold;"></p>
+
+            <select id="payment-plan" class="modal-select">
+                <option value="30">Mensualidad ($80.000)</option>
+                <option value="15">Quincena ($45.000)</option>
+                <option value="7">Semana ($25.000)</option>
+            </select>
+
+            <select id="payment-method" class="modal-select">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia / Nequi</option>
+                <option value="Tarjeta">Tarjeta de Crédito/Débito</option>
+            </select>
+
+            <button class="btn-glow" style="width: 100%; padding: 12px; font-size: 1.1em;" onclick="processPayment()">Confirmar Pago</button>
+        </div>
+    </div>
+
+    <!-- MODAL CONTROL ACCESO -->
+    <div class="modal-overlay" id="access-modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('access-modal')"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title text-neon">Control de Acceso</h2>
+            <p style="color: var(--text-sec); margin-bottom: 15px;">Escanea el código QR o ingresa el ID del cliente</p>
+
+            <input type="text" id="access-input" class="modal-input" placeholder="ID (Ej: 1 al 10)" autocomplete="off">
+            <button class="btn-glow" style="width: 100%;" onclick="checkAccess()">Verificar Acceso</button>
+
+            <div id="access-response" class="access-response"></div>
+        </div>
+    </div>
+
+    <footer>
+        Fancedan’s Gym &copy; Bogotá 2026 - Desarrollado para administración premium.
+    </footer>
+
+    <!-- LOGIC (JAVASCRIPT) -->
+    <script>
+        // ================= DATOS INICIALES (MOCK) =================
+        const defaultMembers = [{
+            id: 1,
+            name: "Carlos López",
+            phone: "300 123 4567",
+            photo: "https://i.pravatar.cc/150?u=1",
+            daysLeft: 18,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 2,
+            name: "María Gómez",
+            phone: "310 987 6543",
+            photo: "https://i.pravatar.cc/150?u=2",
+            daysLeft: 2,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 3,
+            name: "Juan Pérez",
+            phone: "320 555 4444",
+            photo: "https://i.pravatar.cc/150?u=3",
+            daysLeft: -3,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 4,
+            name: "Ana Martínez",
+            phone: "301 222 3333",
+            photo: "https://i.pravatar.cc/150?u=4",
+            daysLeft: 25,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 5,
+            name: "Luis Torres",
+            phone: "315 444 8888",
+            photo: "https://i.pravatar.cc/150?u=5",
+            daysLeft: 3,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 6,
+            name: "Sofía Castro",
+            phone: "311 999 1111",
+            photo: "https://i.pravatar.cc/150?u=6",
+            daysLeft: -1,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 7,
+            name: "Diego Ruiz",
+            phone: "322 777 6666",
+            photo: "https://i.pravatar.cc/150?u=7",
+            daysLeft: 10,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 8,
+            name: "Laura Gil",
+            phone: "300 000 1234",
+            photo: "https://i.pravatar.cc/150?u=8",
+            daysLeft: 0,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 9,
+            name: "Andrés Silva",
+            phone: "318 456 7890",
+            photo: "https://i.pravatar.cc/150?u=9",
+            daysLeft: 14,
+            cutoffDate: "",
+            status: ""
+        }, {
+            id: 10,
+            name: "Camila Rojas",
+            phone: "305 111 2222",
+            photo: "https://i.pravatar.cc/150?u=10",
+            daysLeft: 5,
+            cutoffDate: "",
+            status: ""
+        }, ];
+
+        const defaultHistory = [{
+            date: "Hoy, 10:30 AM",
+            client: "Ana Martínez",
+            amount: "$80.000",
+            method: "Nequi"
+        }, {
+            date: "Ayer, 06:15 PM",
+            client: "Andrés Silva",
+            amount: "$45.000",
+            method: "Efectivo"
+        }, {
+            date: "Ayer, 08:00 AM",
+            client: "Diego Ruiz",
+            amount: "$80.000",
+            method: "Tarjeta"
+        }];
+
+        // Estado Global
+        let members = [];
+        let historyData = [];
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let selectedMemberId = null;
+
+        // ================= INICIALIZACIÓN =================
+        function init() {
+            // Cargar o inicializar LocalStorage
+            if (!localStorage.getItem('fancedans_members')) {
+                // Calcular fechas de corte basadas en 'daysLeft' respecto a hoy
+                const today = new Date();
+                defaultMembers.forEach(m => {
+                    let cDate = new Date(today);
+                    cDate.setDate(today.getDate() + m.daysLeft);
+                    m.cutoffDate = cDate.toISOString().split('T')[0]; // YYYY-MM-DD
+                    updateMemberStatus(m);
+                });
+                localStorage.setItem('fancedans_members', JSON.stringify(defaultMembers));
+                localStorage.setItem('fancedans_history', JSON.stringify(defaultHistory));
+            }
+
+            members = JSON.parse(localStorage.getItem('fancedans_members'));
+            historyData = JSON.parse(localStorage.getItem('fancedans_history'));
+
+            // Recalcular días restantes según fecha actual cada vez que carga
+            recalculateDaysLeft();
+
+            setupEventListeners();
+            renderDashboard();
+            animateStats();
+        }
+
+        function updateMemberStatus(m) {
+            if (m.daysLeft > 5) {
+                m.status = 'Activo';
+                m.color = 'green';
+            } else if (m.daysLeft >= 0 && m.daysLeft <= 5) {
+                m.status = 'Por Vencer';
+                m.color = 'yellow';
+            } else {
+                m.status = 'Vencido';
+                m.color = 'red';
+            }
+        }
+
+        function recalculateDaysLeft() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            members.forEach(m => {
+                const cDate = new Date(m.cutoffDate);
+                cDate.setHours(0, 0, 0, 0);
+                const diffTime = cDate - today;
+                m.daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                updateMemberStatus(m);
+            });
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('fancedans_members', JSON.stringify(members));
+            localStorage.setItem('fancedans_history', JSON.stringify(historyData));
+        }
+
+        // ================= RENDERIZADO =================
+        function renderDashboard() {
+            renderTable();
+            renderHistory();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('members-table-body');
+            tbody.innerHTML = '';
+
+            let filtered = members.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(currentSearch.toLowerCase()) || m.phone.includes(currentSearch);
+                const matchesTab = currentFilter === 'all' || (currentFilter === 'morosos' && m.daysLeft <= 5);
+                return matchesSearch && matchesTab;
+            });
+
+            // Ordenar: vencidos primero, luego por vencer, luego activos
+            filtered.sort((a, b) => a.daysLeft - b.daysLeft);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-sec); padding: 30px;">No se encontraron miembros.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(m => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="member-info">
+                            <img src="${m.photo}" alt="Foto" class="member-photo">
+                            <div>
+                                <div class="member-name">${m.name} <small style="color:var(--text-sec)">#${m.id}</small></div>
+                                <div class="member-phone">${m.phone}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge" style="border-color: var(--${m.color})">
+                            <span class="dot bg-${m.color}"></span>
+                            <span style="color: var(--${m.color})">${m.status}</span>
+                        </span>
+                    </td>
+                    <td><strong class="text-${m.color}">${m.daysLeft} días</strong></td>
+                    <td style="color: var(--text-sec)">${m.cutoffDate}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-action" onclick="openPaymentModal(${m.id})" title="Marcar Pagado"><i class="fa-solid fa-money-bill-wave text-green"></i> Renovar</button>
+                            <button class="btn-action" onclick="quickAccess(${m.id})" title="Control Rápido"><i class="fa-solid fa-bolt text-yellow"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = '';
+            // Mostrar solo los últimos 5
+            const recent = historyData.slice(0, 5);
+            recent.forEach(h => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color: var(--text-sec); font-size: 0.9em;">${h.date}</td>
+                    <td style="font-weight: 500;">${h.client}</td>
+                    <td class="text-green" style="font-weight: bold;">${h.amount}</td>
+                    <td><span class="btn-action" style="pointer-events:none; border:none; background: rgba(255,255,255,0.05);">${h.method}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ================= INTERACCIONES & EVENTOS =================
+        function setupEventListeners() {
+            // Buscador
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                renderTable();
+            });
+
+            // Switch Cliente
+            document.getElementById('client-view-toggle').addEventListener('change', (e) => {
+                const dashboard = document.getElementById('dashboard-view');
+                const clientView = document.getElementById('client-view');
+                if (e.target.checked) {
+                    dashboard.classList.add('hidden');
+                    clientView.classList.remove('hidden');
+                } else {
+                    dashboard.classList.remove('hidden');
+                    clientView.classList.add('hidden');
+                }
+            });
+
+            // Campana notificaciones
+            document.getElementById('bell-btn').addEventListener('click', () => {
+                document.getElementById('notif-dropdown').classList.toggle('active');
+            });
+
+            // Cerrar dropdown al clickear fuera
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#bell-btn')) {
+                    document.getElementById('notif-dropdown').classList.remove('active');
+                }
+            });
+        }
+
+        function filterTab(tab, btnElement) {
+            currentFilter = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderTable();
+        }
+
+        function goBack() {
+            // Simula un regresar o alerta si no hay a donde volver
+            if (document.getElementById('client-view-toggle').checked) {
+                document.getElementById('client-view-toggle').click(); // apaga la vista cliente
+            } else {
+                console.log("Regresando...");
+            }
+        }
+
+        // ================= MODALES Y LÓGICA DE NEGOCIO =================
+        function openPaymentModal(id) {
+            selectedMemberId = id;
+            const member = members.find(m => m.id === id);
+            document.getElementById('payment-member-name').innerText = member.name;
+            document.getElementById('payment-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'access-modal') {
+                document.getElementById('access-response').innerHTML = '';
+                document.getElementById('access-input').value = '';
+            }
+        }
+
+        function processPayment() {
+            const planDays = parseInt(document.getElementById('payment-plan').value);
+            const method = document.getElementById('payment-method').value;
+            const member = members.find(m => m.id === selectedMemberId);
+
+            // Lógica de fechas
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Si estaba vencido, empieza desde hoy. Si estaba activo, se suma a la fecha actual de corte.
+            let baseDate = new Date();
+            if (member.daysLeft > 0) {
+                baseDate = new Date(member.cutoffDate);
+            }
+
+            baseDate.setDate(baseDate.getDate() + planDays);
+            member.cutoffDate = baseDate.toISOString().split('T')[0];
+
+            // Recalcular estado
+            recalculateDaysLeft();
+
+            // Agregar a historial
+            const amounts = {
+                30: "$80.000",
+                15: "$45.000",
+                7: "$25.000"
+            };
+            historyData.unshift({
+                date: "Hoy, " + new Date().toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                client: member.name,
+                amount: amounts[planDays],
+                method: method
+            });
+
+            saveData();
+            closeModal('payment-modal');
+            renderDashboard();
+
+            // Animación visual rápida de stats
+            animateValue('stat-income', 4850000, 4850000 + parseInt(amounts[planDays].replace(/\D/g, '')), 1000);
+            animateValue('stat-renewals', 24, 25, 500);
+        }
+
+        // ================= CONTROL DE ACCESO =================
+        function openAccessModal() {
+            document.getElementById('access-modal').classList.add('active');
+            setTimeout(() => document.getElementById('access-input').focus(), 100);
+        }
+
+        // Input detecta enter
+        document.getElementById('access-input').addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') checkAccess();
+        });
+
+        function checkAccess() {
+            const inputVal = document.getElementById('access-input').value.trim();
+            const responseDiv = document.getElementById('access-response');
+
+            if (!inputVal) return;
+
+            // Simular búsqueda (por ID para el demo)
+            const member = members.find(m => m.id.toString() === inputVal);
+
+            responseDiv.classList.remove('text-green', 'text-red', 'animate-pulse');
+
+            // Forzar reflow para animación
+            void responseDiv.offsetWidth;
+
+            if (!member) {
+                responseDiv.innerHTML = "❌ MIEMBRO NO ENCONTRADO";
+                responseDiv.className = "access-response text-red animate-pulse";
+                return;
+            }
+
+            if (member.daysLeft >= 0) {
+                responseDiv.innerHTML = `✅ ACCESO PERMITIDO<br><span style="font-size:0.6em; color:var(--text-sec)">${member.name} - Restan ${member.daysLeft} días</span>`;
+                responseDiv.className = "access-response text-green animate-pulse";
+            } else {
+                responseDiv.innerHTML = `❌ DENEGADO - VENCIDA<br><span style="font-size:0.6em; color:var(--text-sec)">${member.name} - Venció hace ${Math.abs(member.daysLeft)} días</span>`;
+                responseDiv.className = "access-response text-red animate-pulse";
+            }
+
+            document.getElementById('access-input').value = '';
+        }
+
+        function quickAccess(id) {
+            openAccessModal();
+            document.getElementById('access-input').value = id;
+            checkAccess();
+        }
+
+        // ================= ANIMACIONES =================
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                // Ease out
+                const easeOut = progress * (2 - progress);
+                let current = Math.floor(easeOut * (end - start) + start);
+
+                if (id === 'stat-income') {
+                    obj.innerHTML = '$' + current.toLocaleString('es-CO');
+                } else {
+                    obj.innerHTML = current;
+                }
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function animateStats() {
+            const activos = members.filter(m => m.daysLeft >= 0).length;
+            const vencidosHoy = members.filter(m => m.daysLeft === -1 || m.daysLeft === 0).length; // Simulando vencidos recientes
+
+            animateValue('stat-active', 0, activos + 180, 1500); // 180 base simulada
+            animateValue('stat-income', 0, 4850000, 2000);
+            animateValue('stat-expired', 0, vencidosHoy + 3, 1000);
+            animateValue('stat-renewals', 0, 24, 1200);
+        }
+
+        // Run
+        window.onload = init;
+    </script>
+</body>
+
+</html>
