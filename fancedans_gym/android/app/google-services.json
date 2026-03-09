@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "999795140123",
+    "project_id": "facendas-gym",
+    "storage_bucket": "facendas-gym.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:999795140123:android:9deb280ba3a2b598ebfabe",
+        "android_client_info": {
+          "package_name": "com.fancedans.fancedans_gym"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyGsNVNrlH4DnFWYoFXAJzCRz2SbApUQ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
